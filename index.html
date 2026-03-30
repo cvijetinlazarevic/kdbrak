@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pravni Terminal: Glava XIX KZS (Popravljen)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-page: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #991b1b;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .terminal-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 850px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .btn-reset:hover { background: #dc2626; }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin-bottom: 30px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .cat-tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .option {
+            padding: 16px 20px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            font-weight: 500;
+        }
+
+        .option:not(.locked):hover {
+            border-color: var(--primary);
+            background: #f1f5f9;
+        }
+
+        .option.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: #86efac !important;
+            color: var(--correct-text) !important;
+        }
+
+        .option.incorrect {
+            background-color: var(--incorrect-bg) !important;
+            border-color: #fca5a5 !important;
+            color: var(--incorrect-text) !important;
+        }
+
+        .option.locked { cursor: default; }
+
+        .rationale-panel {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.95rem;
+            color: #92400e;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .btn-nav {
+            padding: 12px 28px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-dark);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        /* ISPRAVLJEN HOVER EFEKAT DA NE NESTAJE */
+        .btn-nav:hover:not(:disabled) {
+            background: #e2e8f0;
+            border-color: #cbd5e1;
+            color: var(--text-dark);
+        }
+
+        .btn-nav.primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-nav.primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            color: #fff;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        #final-screen { text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="terminal-container">
+    <div class="header">
+        <h1>VERIFIKACIJA: GLAVA XIX KZS</h1>
+        <button class="btn-reset" onclick="resetQuiz()">RESTART</button>
+    </div>
+
+    <div id="quiz-ui">
+        <div class="progress-info">
+            <span id="q-counter">Pitanje 1/40</span>
+            <span id="q-percent">0%</span>
+        </div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+
+        <div id="content-area">
+            <span id="tag-label" class="cat-tag">Kategorija</span>
+            <div id="q-body" class="question-text">Pitanje se učitava...</div>
+            <div id="options-box" class="options-list"></div>
+            <div id="rationale-box" class="rationale-panel"></div>
+        </div>
+
+        <div class="nav-controls">
+            <button id="prev-btn" class="btn-nav" onclick="goBack()" disabled>PRETHODNO</button>
+            <button id="next-btn" class="btn-nav primary" onclick="goNext()" style="display:none">SLEDEĆE</button>
+        </div>
+    </div>
+
+    <div id="final-screen">
+        <h2 style="color: var(--primary); font-size: 2rem;">ANALIZA KOMPLETIRANA</h2>
+        <div style="font-size: 4rem; font-weight: 800; color: var(--primary); margin: 20px 0;" id="f-score">0/40</div>
+        <p id="f-msg" style="font-weight: 600; color: var(--text-muted);"></p>
+        <button class="btn-nav primary" onclick="resetQuiz()">NOVI TEST</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // DVOBRAČNOST (187)
+    { tag: "Dvobračnost (član 187)", q: "Kada je krivično delo Dvobračnost dovršeno u pogledu radnje izvršenja?", o: ["Momentom useljenja u zajednički stan.", "Momentom formalnog zaključenja novog braka pred nadležnim organom.", "Momentom davanja izjave kod matičara.", "Momentom saznanja bračnog druga."], c: 1, r: "Biće dela zahteva formalni akt zaključenja braka. Sve radnje pre toga su pripremne radnje." },
+    { tag: "Dvobračnost (član 187)", q: "Koji subjektivni element je neophodan za postojanje krivičnog dela Dvobračnost kod lica koje je već u braku?", o: ["Svesni nehat (nadao se da je razvod pravnosnažan).", "Direktni umišljaj koji obuhvata svest o postojanju ranijeg braka.", "Eventualni umišljaj u pogledu ništavosti prvog braka.", "Pravna zabluda."], c: 1, r: "Izvršilac mora biti svestan da njegov raniji brak pravno egzistira i pored toga hteti zaključenje novog." },
+    { tag: "Dvobračnost (član 187)", q: "U kom slučaju će se kazniti lice koje stupi u brak sa nekim za koga zna da je već u braku?", o: ["Nikada (smatra se žrtvom).", "Da, po stavu 2 člana 187 KZ.", "Samo ako je to lice stranac.", "Samo ako je učestvovalo u falsifikovanju isprava."], c: 1, r: "Zakon predviđa odgovornost i za tzv. 'slobodno' lice ako je postupalo sa umišljajem u pogledu bračnog statusa partnera." },
+    { tag: "Dvobračnost (član 187)", q: "Šta predstavlja kvalifikovani oblik (stav 3) ovog dela?", o: ["Ako učinitelj ima decu iz oba braka.", "Ako učinitelj obmane drugu stranu prećutkujući svoje bračno stanje.", "Ako je delo izvršeno u inostranstvu.", "Ako je drugi brak crkveni."], c: 1, r: "Aktivna obmana o bračnom statusu je kvalifikatorna okolnost koja pooštrava kaznu." },
+    { tag: "Dvobračnost (član 187)", q: "Šta je zaštitni objekt kod ovog krivičnog dela?", o: ["Imovina partnera.", "Brak kao zakonom uređena zajednica (načelo monogamije).", "Moral društva.", "Verska osećanja."], c: 1, r: "Štiti se pravni poredak i institucija braka onako kako je definisana Porodičnim zakonom." },
+    { tag: "Dvobračnost (član 187)", q: "Kako naknadno poništenje prvog braka utiče na već dovršeno delo?", o: ["Poništava delo unazad.", "Nema uticaja na postojanje dela (bitno je stanje u momentu radnje).", "Pretvara delo u pokušaj.", "Vodi obustavi postupka."], c: 1, r: "Krivična odgovornost se ceni u momentu izvršenja radnje (tempus regit actum)." },
+
+    // PRINUDNO ZAKLJUČENJE BRAKA (187a)
+    { tag: "Prinudno zaključenje braka (član 187a)", q: "Šta predstavlja radnju izvršenja osnovnog oblika?", o: ["Nagovaranje na brak.", "Upotreba sile ili ozbiljne pretnje radi prinude na brak.", "Ugovaranje braka od strane roditelja.", "Sklapanje braka radi papira."], c: 1, r: "Sila ili ozbiljna pretnja su konstitutivni elementi prinude na promenu bračnog statusa." },
+    { tag: "Prinudno zaključenje braka (član 187a)", q: "Kada je delo iz člana 187a dovršeno?", o: ["Kada se upiše u knjigu venčanih.", "Samom upotrebom sile ili ozbiljne pretnje u nameri prinude.", "Kada lica započnu zajednički život.", "Kada žrtva izjavi pristanak."], c: 1, r: "Ovo je formalno delo; bitna je radnja prinude sa specifičnim ciljem." },
+    { tag: "Prinudno zaključenje braka (član 187a)", q: "Šta predstavlja radnju izvršenja iz stava 2?", o: ["Otmica žrtve.", "Navođenje lica da ode u inostranstvo radi prinude na brak.", "Fizičko povređivanje.", "Prinuda na razvod."], c: 1, r: "Ovaj stav targetira situacije gde se žrtva izmešta radi lakšeg vršenja prinude van kontrole domaćih organa." },
+    { tag: "Prinudno zaključenje braka (član 187a)", q: "Koji je najteži kvalifikovani oblik (stav 4)?", o: ["Ako je pretnja usmena.", "Ako je delo izvršeno prema maloletnom licu.", "Ako je brak zaključen u inostranstvu.", "Ako je učinitelj roditelj."], c: 1, r: "Zaštita maloletnika je prioritet, te je kazna u ovom slučaju znatno stroža." },
+    { tag: "Prinudno zaključenje braka (član 187a)", q: "Ko može biti izvršilac ovog dela?", o: ["Samo budući supružnik.", "Svako lice (uključujući roditelje ili srodnike).", "Samo lice muškog pola.", "Samo srodnici do drugog stepena."], c: 1, r: "Izvršilac može biti bilo ko ko primenjuje silu ili pretnju sa namerom prinude na brak." },
+
+    // VANBRAČNA ZAJEDNICA SA MALOLETNIKOM (190)
+    { tag: "Vanbračna zajednica sa maloletnikom (član 190)", q: "Ko može biti izvršilac osnovnog oblika iz stava 1?", o: ["Bilo koji srodnik.", "Punoletno lice koje živi u vanbračnoj zajednici sa maloletnikom.", "Samo drugi maloletnik.", "Socijalni radnik."], c: 1, r: "Biće dela u stavu 1 zahteva svojstvo punoletstva na strani učinioca." },
+    { tag: "Vanbračna zajednica sa maloletnikom (član 190)", q: "Koji uzrast maloletnika zakon štiti ovim članom?", o: ["Sve ispod 18 godina.", "Navršenih 14, a mlađe od 18 godina.", "Samo decu do 12 godina.", "Samo lica starija od 16 godina."], c: 1, r: "Ispod 14 godina radi se o deci i tada se primenjuju dela protiv polne slobode." },
+    { tag: "Vanbračna zajednica sa maloletnikom (član 190)", q: "Šta predstavlja radnju izvršenja u stavu 2?", o: ["Pružanje smeštaja.", "Roditelj ili staratelj koji dozvoli maloletniku takvu zajednicu ili na nju navodi.", "Oduzimanje maloletnika.", "Svađa sa maloletnikom."], c: 1, r: "Kažnjava se roditelj koji zloupotrebljava staranje ili zapušta dete dozvoljavajući ovakvu vezu." },
+    { tag: "Vanbračna zajednica sa maloletnikom (član 190)", q: "Kada sud može osloboditi učinioca od kazne?", o: ["Ako maloletnik insistira.", "Ako je naknadno zaključen brak uz dozvolu suda (dispenzacija).", "Ako se lica odsele u inostranstvo.", "Ako roditelji daju pismeni pristanak."], c: 1, r: "Sudska dozvola legalizuje odnos i briše krivično delo." },
+    { tag: "Vanbračna zajednica sa maloletnikom (član 190)", q: "Da li pristanak maloletnika (15 god) isključuje postojanje dela?", o: ["Da, volja je bitna.", "Ne, pristanak je pravno irelevantan.", "Samo ako maloletnik izgleda starije.", "Samo u ruralnim sredinama."], c: 1, r: "Zakon pretpostavlja da maloletnik nema zrelost da se odupre ovakvoj zajednici." },
+
+    // ZAPUŠTANJE I ZLOSTAVLJANJE MALOLETNOG LICA (193)
+    { tag: "Zapuštanje i zlostavljanje maloletnika (član 193)", q: "Šta je radnja 'zapuštanja' u smislu člana 193?", o: ["Odbijanje kupovine slatkiša.", "Grubo zanemarivanje dužnosti zbrinjavanja i vaspitavanja.", "Zaboravljanje deteta u školi jednom.", "Oduzimanje telefona detetu."], c: 1, r: "Zahteva se grub i sistematski propust u obezbeđivanju osnovnih životnih potreba." },
+    { tag: "Zapuštanje i zlostavljanje maloletnika (član 193)", q: "U čemu se ogleda 'zlostavljanje' deteta kod ovog dela?", o: ["U povišenom tonu.", "U primeni mera koje su surove i ugrožavaju integritet ili razvoj.", "U primoranju na učenje.", "U nedolasku na roditeljski sastanak."], c: 1, r: "Zlostavljanje podrazumeva fizičku ili psihičku torturu." },
+    { tag: "Zapuštanje i zlostavljanje maloletnika (član 193)", q: "Koja je specifična radnja predviđena stavom 2?", o: ["Neplaćanje užine.", "Navođenje maloletnika na rad koji ugrožava razvoj ili na zabranjen rad (prosjačenje).", "Napuštanje stana.", "Vređanje deteta."], c: 1, r: "Stav 2 cilja na ekonomsku eksploataciju deteta od strane onih koji treba da ga štite." },
+    { tag: "Zapuštanje i zlostavljanje maloletnika (član 193)", q: "Ko može biti izvršilac ovog dela?", o: ["Bilo koje lice.", "Roditelj, usvojilac, staralac ili lice dužno da se stara o detetu.", "Samo biološka majka.", "Samo srodnici po krvi."], c: 1, r: "Ovo je delictum proprium; zahteva specifičnu pravnu obavezu staranja." },
+    { tag: "Zapuštanje i zlostavljanje maloletnika (član 193)", q: "Da li je za zapuštanje dovoljan nesvesni nehat?", o: ["Da, uvek.", "Ne, potreban je umišljaj u pogledu grubog kršenja dužnosti.", "Samo ako se dete povredi.", "Samo kod stava 2."], c: 1, r: "Izvršilac mora biti svestan da grubo krši svoje zakonske dužnosti staranja." },
+
+    // NASILJE U PORODICI (194)
+    { tag: "Nasilje u porodici (član 194)", q: "Šta je primarni zaštitni objekt kod ovog dela?", o: ["Imovina porodice.", "Ugrožavanje spokojstva, telesnog integriteta ili duševnog stanja.", "Čast u javnosti.", "Telesna povreda isključivo."], c: 1, r: "Štiti se mir, sigurnost i integritet članova porodice." },
+    { tag: "Nasilje u porodici (član 194)", q: "Ko se smatra članom porodice kod člana 194?", o: ["Samo bračni drugovi.", "Supružnici, deca, srodnici u pravoj liniji, bivši partneri, vanbračni drugovi.", "Lica u istoj firmi.", "Svi srodnici do 4. stepena."], c: 1, r: "Zakon koristi veoma široku definiciju radi sveobuhvatne zaštite." },
+    { tag: "Nasilje u porodici (član 194)", q: "Kada delo prelazi u stav 2?", o: ["Ako je žrtva žena.", "Ako je korišćeno oružje ili oruđe podobno da telo teško povredi.", "Ako je nastupila smrt.", "Ako se desilo pred detetom."], c: 1, r: "Upotreba opasnog oruđa (nož, sekira, motka) konstituiše teži oblik." },
+    { tag: "Nasilje u porodici (član 194)", q: "Koja je kvalifikatorna okolnost u stavu 3?", o: ["Psovka.", "Teška povreda ili izvršenje dela prema maloletnom licu.", "Oštećenje nameštaja.", "Pokušaj bekstva."], c: 1, r: "Maloletstvo žrtve ili teška posledica po zdravlje podižu delo u treći stav." },
+    { tag: "Nasilje u porodici (član 194)", q: "Kazna za smrtni ishod (stav 4) je:", o: ["2 do 10 godina.", "3 do 15 godina.", "10 do 20 godina.", "Doživotni zatvor."], c: 1, r: "Smrt kao kvalifikovana posledica nasilja povlači kaznu od 3 do 15 godina." },
+    { tag: "Nasilje u porodici (član 194)", q: "Šta sankcioniše stav 5 člana 194?", o: ["Nasilje nad više lica.", "Kršenje mera zaštite od nasilja koje je odredio sud.", "Svađu u sudu.", "Lažnu prijavu."], c: 1, r: "Štiti se autoritet sudskih odluka o hitnim merama zaštite." },
+
+    // NEDAVANJE IZDRŽAVANJA (195)
+    { tag: "Nedavanje izdržavanja (član 195)", q: "Koji formalni uslov mora biti ispunjen za postojanje ovog dela?", o: ["Samo postojanje duga.", "Pravnosnažna sudska odluka ili sudsko poravnanje.", "Usmeni dogovor.", "Da dete nema šta da jede."], c: 1, r: "Bez formalne izvršne isprave nema krivičnog dela nedavanja izdržavanja." },
+    { tag: "Nedavanje izdržavanja (član 195)", q: "Da li delo postoji ako dužnik plaća samo mali deo (npr. 1.000 umesto 30.000)?", o: ["Ne, plaća nešto.", "Da, jer ne ispunjava obavezu u celosti kako je utvrđena.", "Dug se oprašta.", "To je samo za izvršitelja."], c: 1, r: "Namerno delimično plaćanje se tretira kao izbegavanje obaveze." },
+    { tag: "Nedavanje izdržavanja (član 195)", q: "Validan osnov za isključenje krivice je:", o: ["Bes na bivšu ženu.", "Objektivna nemogućnost plaćanja (invaliditet, potpuna beda bez imovine).", "Dete ima štednju.", "Plaćanje letovanja detetu."], c: 1, r: "Samo stvarna, objektivna nemogućnost oslobađa od krivične odgovornosti." },
+    { tag: "Nedavanje izdržavanja (član 195)", q: "Šta omogućava stav 4 ovog člana?", o: ["Smanjenje duga.", "Oslobođenje od kazne ako se dug isplati do pravnosnažnosti presude.", "Oslobođenje od zatvora, ne i od novčane kazne.", "Ukidanje presude."], c: 1, r: "Zakon podstiče isplatu duga dajući šansu dužniku da izbegne osudu." },
+    { tag: "Nedavanje izdržavanja (član 195)", q: "Nezaposlenost radno sposobnog lica:", o: ["Briše krivicu.", "Ne isključuje krivicu ako lice može da radi i ima imovinu.", "Isplaćuje država.", "Poništava dug."], c: 1, r: "Radna sposobnost se uzima kao potencijal za plaćanje." },
+
+    // MEŠOVITO / TRIK
+    { tag: "Mešovito", q: "Učinitelj izvrši nasilje nad suprugom pred detetom. Koje delo vrši?", o: ["Samo stav 1 nasilja.", "Nasilje u porodici (stav 3) - jer se vrši pred maloletnikom.", "Samo laku povredu.", "Nema dela."], c: 1, r: "Trauma deteta koje posmatra nasilje je dovoljna za kvalifikaciju po stavu 3." },
+    { tag: "Mešovito", q: "Otac navodi dete na prosjačenje. To je:", o: ["Prekršaj.", "Zapuštanje i zlostavljanje maloletnika (član 193 stav 2).", "Nasilje u porodici.", "Trgovina ljudima uvek."], c: 1, r: "Navođenje na zabranjen rad/prosjačenje je specifičan oblik člana 193." },
+    { tag: "Mešovito", q: "Subjektivni odnos kod nasilja u porodici mora biti:", o: ["Nehat.", "Umišljaj.", "Nesvesni nehat.", "Isključivo direktni umišljaj."], c: 1, r: "Nasilje zahteva svesno i voljno postupanje." },
+    { tag: "Mešovito", q: "Može li žrtva nasilja biti brat koji ne živi sa učiniocem?", o: ["Ne, moraju živeti zajedno.", "Da, srodstvo po krvi je primarni osnov.", "Samo ako imaju zajedničku imovinu.", "Samo ako su obojica maloletni."], c: 1, r: "Zakon štiti srodnike bez obzira na zajedničko domaćinstvo." },
+    { tag: "Mešovito", q: "Učinitelj zaključi brak, a prethodni mu je raskinut smrću pre dva dana neprijavljeno. Postoji li dvobračnost?", o: ["Da, upis je obavezan.", "Ne, brak prestaje smrću po sili zakona.", "Da, ako je drugi brak crkveni.", "Samo ako matičar to ne zna."], c: 1, r: "Smrt gasi brak istog momenta; odsustvo upisa ne stvara dvobračnost." },
+    { tag: "Mešovito", q: "Koji je opšti rok zastarelosti gonjenja za osnovni oblik Nasilja u porodici?", o: ["2 godine.", "5 godina.", "10 godina.", "Ne zastreva."], c: 1, r: "Za dela sa kaznom do 3 godine zatvora, rok zastarelosti je 5 godina." },
+    { tag: "Mešovito", q: "Šta je zaštitni objekt kod dela Dvobračnost?", o: ["Moral građana.", "Brak kao zakonom uređena zajednica (monogamija).", "Budžet.", "Religija."], c: 1, r: "Štiti se pravna sigurnost i monogamni karakter braka." },
+    { tag: "Mešovito", q: "Učinitelj ne plaća alimentaciju jer je novac prokockao. Postoji li krivica?", o: ["Ne, nema novac.", "Da, jer je sam sebe doveo u nemogućnost plaćanja.", "Samo ako je zavisnik.", "Zavisi od visine kockarskog duga."], c: 1, r: "Skrivljeno dovođenje u nemogućnost ne isključuje krivičnu odgovornost." }
+];
+
+let currentIndex = 0;
+let score = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+
+function loadQuestion() {
+    const q = quizData[currentIndex];
+    document.getElementById('q-counter').innerText = `Pitanje ${currentIndex + 1}/${quizData.length}`;
+    const pct = Math.round(((currentIndex + 1) / quizData.length) * 100);
+    document.getElementById('q-percent').innerText = `${pct}%`;
+    document.getElementById('progress-fill').style.width = `${pct}%`;
+    document.getElementById('tag-label').innerText = q.tag;
+    document.getElementById('q-body').innerText = q.q;
+
+    const container = document.getElementById('options-box');
+    container.innerHTML = "";
+    
+    q.o.forEach((opt, index) => {
+        const div = document.createElement('div');
+        div.className = "option";
+        div.innerText = opt;
+        
+        if (userAnswers[currentIndex] !== null) {
+            div.classList.add('locked');
+            if (index === q.c) div.classList.add('correct');
+            if (index === userAnswers[currentIndex] && index !== q.c) div.classList.add('incorrect');
+        } else {
+            div.onclick = () => selectOption(index);
+        }
+        container.appendChild(div);
+    });
+
+    const rationaleBox = document.getElementById('rationale-box');
+    if (userAnswers[currentIndex] !== null) {
+        rationaleBox.innerText = "[PROTOKOL ANALIZE]: " + q.r;
+        rationaleBox.style.display = "block";
+        document.getElementById('next-btn').style.display = "block";
+    } else {
+        rationaleBox.style.display = "none";
+        document.getElementById('next-btn').style.display = "none";
+    }
+
+    document.getElementById('prev-btn').disabled = currentIndex === 0;
+}
+
+function selectOption(idx) {
+    if (userAnswers[currentIndex] !== null) return;
+    userAnswers[currentIndex] = idx;
+    if (idx === quizData[currentIndex].c) score++;
+    loadQuestion();
+}
+
+function goNext() {
+    if (currentIndex < quizData.length - 1) {
+        currentIndex++;
+        loadQuestion();
+    } else {
+        showFinal();
+    }
+}
+
+function goBack() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion();
+    }
+}
+
+function resetQuiz() {
+    if (confirm("Inicirati reset sistema? Sav progres će biti obrisan.")) {
+        currentIndex = 0;
+        score = 0;
+        userAnswers = new Array(quizData.length).fill(null);
+        document.getElementById('quiz-ui').style.display = "block";
+        document.getElementById('final-screen').style.display = "none";
+        loadQuestion();
+    }
+}
+
+function showFinal() {
+    document.getElementById('quiz-ui').style.display = "none";
+    document.getElementById('final-screen').style.display = "block";
+    document.getElementById('f-score').innerText = `${score}/${quizData.length}`;
+    
+    const p = (score / quizData.length) * 100;
+    let msg = "";
+    if (p === 100) msg = "SISTEMSKA PERFEKCIJA: Poznavanje Glave XIX je na ekspertskom nivou.";
+    else if (p >= 85) msg = "STATUS OPTIMALAN: Veoma dobro razumevanje krivičnopravnih normi.";
+    else if (p >= 60) msg = "STATUS STABILAN: Solidno predznanje, ali proverite preciznost u čl. 193 i 194.";
+    else msg = "KRITIČNA GREŠKA: Potrebno je detaljno proučiti važeći KZS.";
+    document.getElementById('f-msg').innerText = msg;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
